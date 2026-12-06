@@ -985,6 +985,58 @@ section.content {
 .google-btn img { width: 18px; }
 
 /* ============================================
+   PLAYER DASHBOARD MODAL
+============================================ */
+.dashboard-modal {
+  position: fixed; inset: 0; z-index: 1001; background: var(--bg);
+  display: flex; flex-direction: column;
+  opacity: 0; visibility: hidden; transition: all 0.3s ease;
+  transform: translateX(100%);
+}
+.dashboard-modal.active { opacity: 1; visibility: visible; transform: translateX(0); }
+.dash-header {
+  background: linear-gradient(135deg, #1e3a5f, #0b1a2c);
+  padding: 40px 20px 20px; text-align: center; position: relative;
+}
+.dash-close {
+  position: absolute; top: 15px; right: 15px; color: white; background: rgba(255,255,255,0.1);
+  width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+}
+.dash-avatar {
+  width: 90px; height: 90px; border-radius: 50%; border: 3px solid var(--gold);
+  margin: 0 auto 15px; display: grid; place-items: center; font-size: 36px; font-weight: 700;
+  background: var(--card); color: var(--gold);
+}
+.dash-name { color: white; font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.dash-id { color: #a0aec0; font-size: 13px; margin-bottom: 20px; }
+.dash-stats {
+  display: flex; justify-content: space-around; padding: 15px 0 0;
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.dash-stat h3 { color: white; font-family: var(--font-display); font-size: 20px; }
+.dash-stat p { color: #a0aec0; font-size: 11px; margin-top: 4px; }
+.dash-body { flex: 1; background: var(--card); padding: 20px; }
+.dash-menu-item {
+  display: flex; align-items: center; gap: 15px; padding: 18px 20px;
+  background: var(--bg-elev); border-radius: 12px; margin-bottom: 12px;
+  color: var(--text); font-weight: 600; cursor: pointer; transition: 0.2s;
+}
+.dash-menu-item:hover { background: var(--card-hover); transform: translateX(5px); }
+.dash-menu-item svg { width: 24px; height: 24px; color: var(--gold); }
+.dash-logout { color: var(--danger); }
+.dash-logout svg { color: var(--danger); }
+
+/* Toast Notification */
+.toast {
+  position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px);
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold-deep));
+  color: #000; padding: 12px 24px; border-radius: 30px; font-weight: 600;
+  box-shadow: 0 10px 30px rgba(212, 175, 55, 0.4); z-index: 9999;
+  opacity: 0; visibility: hidden; transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.toast.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+/* ============================================
    FOOTER & BOTTOM NAV
 ============================================ */
 footer { text-align: center; padding: 42px 18px 40px; margin-top: 20px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 12px; line-height: 2; }
@@ -1021,6 +1073,8 @@ footer .tagline { color: var(--gold); font-size: 10.5px; font-weight: 600; lette
   .bottom-nav { display: none; }
   body { padding-bottom: 0; }
   .user-name { display: block; }
+  .dashboard-modal { max-width: 400px; right: 0; left: auto; transform: translateX(100%); }
+  .dashboard-modal.active { transform: translateX(0); }
 }
 </style>
 </head>
@@ -1052,7 +1106,7 @@ footer .tagline { color: var(--gold); font-size: 10.5px; font-weight: 600; lette
   <button class="login-btn" id="header-login-btn" onclick="openModal()">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> LOGIN
   </button>
-  <div class="user-profile" id="user-profile" style="display: none;" onclick="alert('Player Dashboard will open here!')">
+  <div class="user-profile" id="user-profile" style="display: none;" onclick="openDashboard()">
     <span class="user-name" id="user-name">Player</span>
     <div class="user-avatar" id="user-avatar">P</div>
   </div>
@@ -1119,10 +1173,13 @@ footer .tagline { color: var(--gold); font-size: 10.5px; font-weight: 600; lette
   <a href="#" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg> Home</a>
   <a href="#tournaments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 01-10 0V4z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg> Tournaments</a>
   <a href="#help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Help</a>
-  <a href="#" onclick="openModal(); return false;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Account</a>
+  <a href="#" onclick="handleAccountClick(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg> Account</a>
 </nav>
 
-<!-- MODAL -->
+<!-- TOAST NOTIFICATION -->
+<div id="toast" class="toast">Notification Message</div>
+
+<!-- LOGIN/REGISTER MODAL -->
 <div class="modal-overlay" id="auth-modal">
   <div class="modal-content">
     <div class="close-btn" onclick="closeModal()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></div>
@@ -1148,28 +1205,45 @@ footer .tagline { color: var(--gold); font-size: 10.5px; font-weight: 600; lette
   </div>
 </div>
 
+<!-- PLAYER DASHBOARD MODAL -->
+<div class="dashboard-modal" id="dashboard-modal">
+  <div class="dash-header">
+    <div class="dash-close" onclick="closeDashboard()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </div>
+    <div class="dash-avatar" id="dash-avatar">P</div>
+    <div class="dash-name" id="dash-name">Player Name</div>
+    <div class="dash-id" id="dash-id">ID: #12345</div>
+    
+    <div class="dash-stats">
+      <div class="dash-stat"><h3>0</h3><p>Match Played</p></div>
+      <div class="dash-stat"><h3>৳ 0</h3><p>Balance</p></div>
+      <div class="dash-stat"><h3>0</h3><p>Won</p></div>
+    </div>
+  </div>
+  
+  <div class="dash-body">
+    <div class="dash-menu-item" onclick="showToast('Wallet system coming soon!')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+      Wallet & Add Money
+    </div>
+    <div class="dash-menu-item" onclick="showToast('Withdrawal system coming soon!')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Withdraw Prize
+    </div>
+    <div class="dash-menu-item" onclick="showToast('Profile settings coming soon!')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      My Profile
+    </div>
+    <div class="dash-menu-item dash-logout" onclick="logoutUser()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </div>
+  </div>
+</div>
+
 <script>
-  function openModal() { document.getElementById('auth-modal').classList.add('active'); document.body.classList.add('modal-open'); }
-  function closeModal() { document.getElementById('auth-modal').classList.remove('active'); document.body.classList.remove('modal-open'); }
-  function switchTab(type) {
-    document.getElementById('login-form').style.display = type === 'login' ? 'block' : 'none';
-    document.getElementById('register-form').style.display = type === 'register' ? 'block' : 'none';
-    document.getElementById('tab-login').classList.toggle('active', type === 'login');
-    document.getElementById('tab-register').classList.toggle('active', type === 'register');
-  }
-  function updateUI(user) {
-    if (user) {
-      document.getElementById('header-login-btn').style.display = 'none';
-      document.getElementById('user-profile').style.display = 'flex';
-      const name = user.displayName || user.email.split('@')[0];
-      document.getElementById('user-name').textContent = name;
-      document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
-      closeModal();
-    } else {
-      document.getElementById('header-login-btn').style.display = 'flex';
-      document.getElementById('user-profile').style.display = 'none';
-    }
-  }
+  // ১. লোডিং স্ক্রিন
   (function() {
     const loader = document.getElementById('loader'); const bar = document.getElementById('loaderBar'); const pct = document.getElementById('loaderPct');
     const duration = 2000; const start = performance.now();
@@ -1181,7 +1255,62 @@ footer .tagline { color: var(--gold); font-size: 10.5px; font-weight: 600; lette
     }
     requestAnimationFrame(tick);
   })();
+
+  // ২. টোস্ট নোটিফিকেশন
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    setTimeout(() => { toast.classList.remove('show'); }, 3000);
+  }
+
+  // ৩. মডাল ওপেন/ক্লোজ ফাংশন
+  function openModal() { document.getElementById('auth-modal').classList.add('active'); document.body.classList.add('modal-open'); }
+  function closeModal() { document.getElementById('auth-modal').classList.remove('active'); document.body.classList.remove('modal-open'); }
   
+  function openDashboard() { document.getElementById('dashboard-modal').classList.add('active'); document.body.classList.add('modal-open'); }
+  function closeDashboard() { document.getElementById('dashboard-modal').classList.remove('active'); document.body.classList.remove('modal-open'); }
+
+  function handleAccountClick(e) {
+    e.preventDefault();
+    // Check if user is logged in by checking if login btn is hidden
+    if (document.getElementById('header-login-btn').style.display === 'none') {
+      openDashboard();
+    } else {
+      openModal();
+    }
+  }
+
+  // ৪. ট্যাব চেঞ্জ
+  function switchTab(type) {
+    document.getElementById('login-form').style.display = type === 'login' ? 'block' : 'none';
+    document.getElementById('register-form').style.display = type === 'register' ? 'block' : 'none';
+    document.getElementById('tab-login').classList.toggle('active', type === 'login');
+    document.getElementById('tab-register').classList.toggle('active', type === 'register');
+  }
+
+  // ৫. UI আপডেট ফাংশন (লগইন হলে হেডারে নাম দেখাবে)
+  function updateUI(user) {
+    if (user) {
+      document.getElementById('header-login-btn').style.display = 'none';
+      document.getElementById('user-profile').style.display = 'flex';
+      const name = user.displayName || user.email.split('@')[0];
+      document.getElementById('user-name').textContent = name;
+      document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+      
+      // ড্যাশবোর্ড আপডেট
+      document.getElementById('dash-name').textContent = name;
+      document.getElementById('dash-avatar').textContent = name.charAt(0).toUpperCase();
+      document.getElementById('dash-id').textContent = 'ID: ' + user.uid.substring(0, 6).toUpperCase();
+      
+      closeModal();
+    } else {
+      document.getElementById('header-login-btn').style.display = 'flex';
+      document.getElementById('user-profile').style.display = 'none';
+      closeDashboard();
+    }
+  }
+
   // Help center accordion
   document.querySelectorAll('.help-q').forEach(item => {
     item.addEventListener('click', () => {
@@ -1204,9 +1333,11 @@ footer .tagline { color: var(--gold); font-size: 10.5px; font-weight: 600; lette
   } else { revealEls.forEach(el => el.classList.add('in')); }
 </script>
 
+<!-- ফায়ারবেস স্ক্রিপ্ট -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  
   const firebaseConfig = {
     apiKey: "AIzaSyDnpzQ3AbzgCrw3x9rJV653jMS7DmY5cMc",
     authDomain: "caroom-zone.firebaseapp.com",
@@ -1215,25 +1346,46 @@ footer .tagline { color: var(--gold); font-size: 10.5px; font-weight: 600; lette
     messagingSenderId: "615878799276",
     appId: "1:615878799276:web:2d11a62d60ec4072731409"
   };
+  
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const googleProvider = new GoogleAuthProvider();
+  
   onAuthStateChanged(auth, (user) => { window.updateUI(user); });
+  
   window.handleAuth = async function(e, type) {
     e.preventDefault();
     if (type === 'Login') {
-      try { await signInWithEmailAndPassword(auth, document.getElementById('login-email').value, document.getElementById('login-password').value); } 
-      catch (error) { alert("লগইন ব্যর্থ: " + error.message); }
+      try { 
+        await signInWithEmailAndPassword(auth, document.getElementById('login-email').value, document.getElementById('login-password').value); 
+        window.showToast("সফলভাবে লগইন হয়েছে!");
+      } 
+      catch (error) { window.showToast("লগইন ব্যর্থ: " + error.message); }
     } else {
       try {
         const userCred = await createUserWithEmailAndPassword(auth, document.getElementById('reg-email').value, document.getElementById('reg-password').value);
         await updateProfile(userCred.user, { displayName: document.getElementById('reg-name').value });
-      } catch (error) { alert("রেজিস্ট্রেশন ব্যর্থ: " + error.message); }
+        window.showToast("অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম।");
+      } catch (error) { window.showToast("রেজিস্ট্রেশন ব্যর্থ: " + error.message); }
     }
   }
+  
   window.loginWithGoogle = async function() {
-    try { await signInWithPopup(auth, googleProvider); } 
-    catch (error) { alert("গুগল লগইন ব্যর্থ: " + error.message); }
+    try { 
+      await signInWithPopup(auth, googleProvider); 
+      window.showToast("সফলভাবে গুগল লগইন হয়েছে!");
+    } 
+    catch (error) { window.showToast("গুগল লগইন ব্যর্থ: " + error.message); }
+  }
+
+  window.logoutUser = async function() {
+    try {
+      await signOut(auth);
+      window.showToast("লগআউট সফল হয়েছে!");
+      closeDashboard();
+    } catch (error) {
+      window.showToast("লগআউট ব্যর্থ: " + error.message);
+    }
   }
 </script>
 
