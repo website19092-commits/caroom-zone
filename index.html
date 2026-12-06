@@ -324,6 +324,7 @@ header {
   font-size: 13px;
   background: rgba(212, 175, 55, 0.05);
   transition: all 0.25s ease;
+  text-decoration: none;
 }
 
 .login-btn:hover {
@@ -1125,13 +1126,13 @@ footer .tagline {
     <span class="logo-text">CAROOM <span>ZONE</span></span>
   </div>
 
-  <button class="login-btn" onclick="handleLogin()">
+  <a href="login.html" class="login-btn">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
       <circle cx="12" cy="7" r="4"/>
     </svg>
     LOGIN
-  </button>
+  </a>
 </header>
 
 <main>
@@ -1448,7 +1449,7 @@ footer .tagline {
     Help
   </a>
 
-  <a href="#" onclick="handleLogin(); return false;" data-page="account">
+  <a href="login.html" data-page="account">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
       <circle cx="12" cy="7" r="4"/>
@@ -1496,10 +1497,6 @@ footer .tagline {
 /* ============================================
    PLACEHOLDER FUNCTIONS
 ============================================ */
-function handleLogin() {
-  alert('🔐 Player Authentication will be added in Phase 5.\n\nStay tuned!');
-}
-
 function scrollToTournaments() {
   document.getElementById('tournaments').scrollIntoView({ behavior: 'smooth' });
 }
