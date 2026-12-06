@@ -7,8 +7,6 @@
 <title>Login | CAROOM ZONE</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<!-- Supabase লাইব্রেরি -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -49,10 +47,9 @@ body {
 }
 .tab.active { background: var(--gold); color: #000; box-shadow: 0 2px 10px rgba(212, 175, 55, 0.3); }
 
-/* Form visibility - FIXED */
+/* Form */
 #login-form { display: block; }
 #register-form { display: none; }
-
 .form-group { margin-bottom: 16px; }
 label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 6px; font-weight: 500; }
 input {
@@ -149,77 +146,90 @@ input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212, 175, 55
   </div>
 </div>
 
-<script>
-// সুপাবেস কানেকশন
-const SUPABASE_URL = 'https://fylnwjckjbxxycvtnemy.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_FfRV3OORlLbRHse1FMvaEQ_6PTMxyQG';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+<!-- ফায়ারবেস SDK (Module Script) -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-// ট্যাব চেঞ্জ
-function switchTab(type) {
-  const loginForm = document.getElementById('login-form');
-  const registerForm = document.getElementById('register-form');
-  const tabLogin = document.getElementById('tab-login');
-  const tabRegister = document.getElementById('tab-register');
+  // আপনার ফায়ারবেস কনফিগ
+  const firebaseConfig = {
+    apiKey: "AIzaSyDnpzQ3AbzgCrw3x9rJV653jMS7DmY5cMc",
+    authDomain: "caroom-zone.firebaseapp.com",
+    projectId: "caroom-zone",
+    storageBucket: "caroom-zone.firebasestorage.app",
+    messagingSenderId: "615878799276",
+    appId: "1:615878799276:web:2d11a62d60ec4072731409"
+  };
 
-  if (type === 'login') {
-    tabLogin.classList.add('active');
-    tabRegister.classList.remove('active');
-    loginForm.style.display = 'block';
-    registerForm.style.display = 'none';
-  } else {
-    tabRegister.classList.add('active');
-    tabLogin.classList.remove('active');
-    registerForm.style.display = 'block';
-    loginForm.style.display = 'none';
-  }
-}
+  // Initialize Firebase
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const googleProvider = new GoogleAuthProvider();
 
-// লগইন এবং রেজিস্ট্রেশন
-async function handleAuth(e, type) {
-  e.preventDefault();
-  
-  if (type === 'Login') {
-    const email = document.getElementById('login-email').value;
-    const password = document.getElementById('login-password').value;
+  // গ্লোবাল ফাংশন তৈরি করা হচ্ছে যাতে HTML থেকে কল করা যায়
+  window.switchTab = function(type) {
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
 
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-    
-    if (error) {
-      alert("লগইন ব্যর্থ: " + error.message);
+    if (type === 'login') {
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      loginForm.style.display = 'block';
+      registerForm.style.display = 'none';
     } else {
-      alert("লগইন সফল!");
-      window.location.href = 'index.html'; 
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      registerForm.style.display = 'block';
+      loginForm.style.display = 'none';
     }
+  }
 
-  } else if (type === 'Registration') {
-    const name = document.getElementById('reg-name').value;
-    const playerId = document.getElementById('reg-player-id').value;
-    const email = document.getElementById('reg-email').value;
-    const password = document.getElementById('reg-password').value;
+  window.handleAuth = async function(e, type) {
+    e.preventDefault();
+    
+    if (type === 'Login') {
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
 
-    const { data, error } = await supabase.auth.signUp({ 
-      email, 
-      password,
-      options: {
-        data: {
-          full_name: name,
-          player_id: playerId
-        }
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        alert("সফলভাবে লগইন হয়েছে! স্বাগতম।");
+        window.location.href = 'index.html'; // সফল হলে হোম পেজে যাবে
+      } catch (error) {
+        alert("লগইন ব্যর্থ: " + error.message);
       }
-    });
-    
-    if (error) {
-      alert("রেজিস্ট্রেশন ব্যর্থ: " + error.message);
-    } else {
-      alert("অ্যাকাউন্ট তৈরি হয়েছে! ইমেইল চেক করুন।");
+
+    } else if (type === 'Registration') {
+      const name = document.getElementById('reg-name').value;
+      const playerId = document.getElementById('reg-player-id').value;
+      const email = document.getElementById('reg-email').value;
+      const password = document.getElementById('reg-password').value;
+
+      try {
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        // ইউজারের নাম সেভ করা
+        await updateProfile(userCredential.user, {
+          displayName: name
+        });
+        alert("অ্যাকাউন্ট তৈরি হয়েছে! স্বাগতম।");
+        window.location.href = 'index.html';
+      } catch (error) {
+        alert("রেজিস্ট্রেশন ব্যর্থ: " + error.message);
+      }
     }
   }
-}
 
-function loginWithGoogle() {
-  alert("গুগল লগইন শীঘ্রই আসছে!");
-}
+  window.loginWithGoogle = async function() {
+    try {
+      await signInWithPopup(auth, googleProvider);
+      alert("সফলভাবে গুগল লগইন হয়েছে!");
+      window.location.href = 'index.html';
+    } catch (error) {
+      alert("গুগল লগইন ব্যর্থ: " + error.message);
+    }
+  }
 </script>
 
 </body>
